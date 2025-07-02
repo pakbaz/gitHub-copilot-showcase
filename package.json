@@ -1,0 +1,28 @@
+{
+  "name": "cooking-blog",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "server:dev": "npm run dev --workspace=server",
+    "client:dev": "npm run dev --workspace=client",
+    "build": "npm run build --workspace=server && npm run build --workspace=client",
+    "start": "npm run start --workspace=server",
+    "docker:start": "docker-compose up -d",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up -d",
+    "docker:stop": "docker-compose down",
+    "docker:restart": "npm run docker:stop && npm run docker:start",
+    "docker:clean": "docker-compose down -v --remove-orphans && docker system prune -f",
+    "docker:fresh": "npm run docker:clean && docker-compose up -d",
+    "docker:logs": "docker-compose logs -f",
+    "docker:build": "docker-compose build --no-cache && docker-compose up -d",
+    "docker:status": "docker-compose ps"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

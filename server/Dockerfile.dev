@@ -1,0 +1,29 @@
+# Development Dockerfile for Server
+FROM --platform=linux/arm64 node:18-alpine
+
+WORKDIR /app
+
+# Install dependencies for native modules and wait-for-it
+# Use compatible packages for ARM64
+RUN apk add --no-cache python3 make g++ bash postgresql-client
+
+# Copy package files
+COPY package*.json ./
+
+# Install all dependencies (including dev dependencies)
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Generate Prisma client
+RUN npx prisma generate
+
+# Make wait script executable
+RUN chmod +x wait-for-db.sh
+
+# Expose port
+EXPOSE 3001
+
+# Start the development server with database wait
+CMD ["./wait-for-db.sh", "postgres", "sh", "-c", "npx prisma db push && npm run dev"]
